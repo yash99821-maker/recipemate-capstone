@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 
 // The key stays on the server. It is never sent to the browser.
 const MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest'
+const BACKUP_MODEL = process.env.GEMINI_FALLBACK_MODEL || 'gemini-flash-lite-latest'
+export const maxDuration = 30
 const MEAL_API = process.env.NEXT_PUBLIC_API_BASE || 'https://www.themealdb.com/api/json/v1/1'
 
 const SYSTEM = `You are a cooking assistant. Reply ONLY with JSON in this exact shape:
@@ -27,14 +29,14 @@ function parseRecipes(text) {
   return recipes
 }
 
-async function askGemini(ingredients) {
+async function askGemini(ingredients, model, timeoutMs) {
   const key = process.env.GEMINI_API_KEY
   if (!key) throw new Error('no key')
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 30000)
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
@@ -74,11 +76,19 @@ export async function POST(request) {
     return NextResponse.json({ error: 'Enter 2 to 200 characters of ingredients.' }, { status: 400 })
   }
 
-  try {
-    const recipes = await askGemini(ingredients)
-    return NextResponse.json({ source: 'ai', recipes })
-  } catch (err) {
-    console.error('AI failed, using fallback:', err.message)
+  // Try the main model, then a lighter backup model, then the recipe database.
+  // Total time stays under the 30s function limit so we can always fall back.
+  const attempts = [{ model: MODEL, ms: 14000 }]
+  if (BACKUP_MODEL && BACKUP_MODEL !== MODEL) attempts.push({ model: BACKUP_MODEL, ms: 9000 })
+  for (const a of attempts) {
+    try {
+      const recipes = await askGemini(ingredients, a.model, a.ms)
+      return NextResponse.json({ source: 'ai', recipes })
+    } catch (err) {
+      console.error(`AI attempt failed (${a.model}):`, err.message)
+    }
+  }
+  {
     try {
       const recipes = await fallback(ingredients)
       return NextResponse.json({ source: 'fallback', recipes })
@@ -87,5 +97,3 @@ export async function POST(request) {
     }
   }
 }
-
-export const maxDuration = 30
