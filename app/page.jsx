@@ -39,7 +39,7 @@ export default async function Home() {
             <div className="group row-span-2 overflow-hidden rounded-xl">
               <Image src={hero[0].strMealThumb} alt={hero[0].strMeal} width={500} height={500}
                 sizes="(min-width: 768px) 25vw, 50vw"
-                className="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="eager" fetchPriority="high" />
+                className="h-full w-full object-cover transition duration-500 group-hover:scale-105" priority />
             </div>
             {hero.slice(1).map((m) => (
               <div key={m.idMeal} className="group overflow-hidden rounded-xl">
