@@ -14,7 +14,7 @@
 - [x] AI helper returns 3 suggestions
 - [x] Search, recipe detail, favorites and /health work
 - [x] Keyboard-only walkthrough done (skip link, nav, search, AI form, favorites)
-- [x] Lighthouse (mobile) run on the production URL: Performance 91 to 100, Accessibility 100, Best Practices 96 to 100, SEO 100
+- [x] Lighthouse (mobile) run on the production URL: Performance 90 to 100, Accessibility 100, Best Practices 96 to 100, SEO 100
 - [x] axe DevTools scan run: 0 issues
 
 ## Rollback

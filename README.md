@@ -54,7 +54,7 @@ All files      |     100 |    93.18 |     100 |     100
 
 ## Performance and accessibility audit
 Lighthouse (mobile, production URL, final version):
-- **Performance:** 91 to 100
+- **Performance:** 90 to 100
 - **Accessibility:** 100
 - **Best Practices:** 96 to 100
 - **SEO:** 100
